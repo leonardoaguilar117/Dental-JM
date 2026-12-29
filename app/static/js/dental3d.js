@@ -1,3 +1,4 @@
+// Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 // Odontrick · motor 3D compartido (three.js r186, WebGLRenderer)
 // - Geometría: dientes por tipo con LatheGeometry + cúspides esculpidas, encías con TubeGeometry.
 // - Sombreado: MeshPhysicalMaterial extendido con onBeforeCompile (textura de ruido en el esmalte,

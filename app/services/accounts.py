@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Alta de usuarios: la usan el asistente de instalación y Configuración > Usuarios."""
 from __future__ import annotations
 

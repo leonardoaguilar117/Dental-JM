@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Lógica del depósito dental: entradas por lote, salidas FEFO, alertas."""
 from __future__ import annotations
 

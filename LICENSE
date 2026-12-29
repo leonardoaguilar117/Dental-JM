@@ -1,0 +1,57 @@
+ODONTRICK · LICENCIA DE SOFTWARE PROPIETARIO
+
+Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados.
+
+1. TITULARIDAD
+Odontrick (el "Software") comprende su código fuente y objeto, diseño de
+interfaz, estructura de base de datos, textos, gráficos propios y
+documentación. Leonardo Aguilar Martínez (el "Titular") se reserva todos los
+derechos sobre el Software, conforme a la Ley Federal del Derecho de Autor de
+los Estados Unidos Mexicanos y los tratados internacionales aplicables.
+
+2. SIN LICENCIA IMPLÍCITA
+El acceso al Software o a su código, por cualquier medio, no transmite ningún
+derecho sobre él. Que el código sea visible en un repositorio no lo convierte
+en software libre ni de código abierto.
+
+3. USO PERMITIDO
+El Software solo puede usarse con autorización previa y por escrito del
+Titular, en los términos del contrato o suscripción que se acuerde. Salvo
+pacto distinto, esa autorización es no exclusiva, intransferible, revocable
+por incumplimiento y limitada a un solo consultorio.
+
+4. PROHIBICIONES
+Sin autorización previa y por escrito del Titular no se permite:
+  a) copiar, reproducir, publicar o distribuir el Software, total o parcialmente;
+  b) modificarlo, traducirlo o crear obras derivadas;
+  c) venderlo, rentarlo, sublicenciarlo u ofrecerlo como servicio a terceros;
+  d) descompilarlo o aplicarle ingeniería inversa, salvo lo que la ley permita
+     de forma irrenunciable;
+  e) quitar o alterar los avisos de autoría, derechos reservados o el nombre
+     Odontrick.
+
+5. DATOS DEL CONSULTORIO
+La información que cada consultorio captura (pacientes, expedientes, citas,
+cobros e inventario) no es propiedad del Titular del Software. Cada
+consultorio es responsable de su tratamiento, resguardo y respaldo.
+
+6. COMPONENTES DE TERCEROS
+El Software usa componentes de terceros (entre otros FastAPI, SQLAlchemy,
+Jinja2, three.js, Chart.js, FullCalendar e IBM Plex), que se rigen por sus
+propias licencias. Esta licencia no reclama derechos sobre ellos ni limita los
+que sus licencias conceden.
+
+7. SIN GARANTÍA
+En la medida que la ley lo permita, el Software se entrega "tal cual", sin
+garantías expresas ni implícitas. Es una herramienta de apoyo administrativo y
+no sustituye el criterio clínico ni el cumplimiento de la normatividad
+sanitaria por parte de cada consultorio.
+
+8. TERMINACIÓN
+El incumplimiento de estos términos termina de inmediato cualquier
+autorización de uso, sin perjuicio de las acciones legales que correspondan.
+
+9. LEY APLICABLE
+Esta licencia se rige por las leyes de los Estados Unidos Mexicanos.
+
+Para solicitar una autorización: https://github.com/leonardoaguilar117

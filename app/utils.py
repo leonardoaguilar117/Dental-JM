@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Utilidades: fechas locales, contraseñas, formato y enlaces de WhatsApp."""
 from __future__ import annotations
 

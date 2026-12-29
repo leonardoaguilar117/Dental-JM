@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Genera los 30 avatares ilustrados (15 femeninos, 15 masculinos) en app/static/img/avatars/.
 
 Estilo: busto plano dentro de un fondo de color (como las fotos de perfil ilustradas), con la

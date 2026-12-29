@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Depósito dental: solo visible para usuarios con can_inventory."""
 import csv
 import io

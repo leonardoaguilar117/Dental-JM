@@ -1,3 +1,4 @@
+// Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 // Tipodonto 3D generado desde el odontograma del paciente.
 // - Modelo tipo laboratorio: encía esculpida en herradura (no un tubo), coronas de esmalte, brackets redondeados.
 // - Extracciones: "Por extraer" lleva una X roja y collar; "Extraído" deja el alvéolo vacío con su silueta punteada.

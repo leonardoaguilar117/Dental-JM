@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Configuración central leída de variables de entorno (compatible con Render)."""
 import os
 import secrets
@@ -5,7 +6,9 @@ from zoneinfo import ZoneInfo
 
 APP_NAME = "Odontrick"
 APP_TAGLINE = "Software para consultorios dentales"
-VERSION = "1.0.0"
+VERSION = "1.0.1"
+AUTHOR = "Leonardo Aguilar Martínez"
+COPYRIGHT = f"© 2026 {AUTHOR}"
 DATA_DIR = os.getenv("DATA_DIR", "").strip() or "data"
 
 

@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Bitácora del expediente: quién vio, imprimió o modificó información clínica."""
 from __future__ import annotations
 

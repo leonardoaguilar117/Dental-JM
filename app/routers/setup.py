@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Instalación: la primera vez (base sin usuarios) se captura el consultorio y se crea la cuenta administradora.
 
 En producción pide un código que solo aparece en el log del servidor: así, quien encuentre la dirección antes

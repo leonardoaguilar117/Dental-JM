@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 from datetime import datetime, timedelta
 
 from fastapi import APIRouter, Depends, Request

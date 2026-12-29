@@ -57,3 +57,9 @@ La historia clínica toma como base la NOM-004-SSA3-2012 (expediente clínico) y
 En producción usa cookies solo por HTTPS, oculta `/api/docs`, bloquea 10 minutos tras 5 intentos fallidos, valida el origen de los formularios y no guarda en caché los datos clínicos.
 
 Cada instalación es para **un solo consultorio**: usa un servicio y una base distintos para cada cliente.
+
+## Autoría y licencia
+
+© 2026 Leonardo Aguilar Martínez. Todos los derechos reservados.
+
+Odontrick es **software propietario**, no de código abierto. Está prohibido copiarlo, modificarlo, distribuirlo u ofrecerlo como servicio sin autorización por escrito del autor. Consulta [LICENSE](LICENSE).

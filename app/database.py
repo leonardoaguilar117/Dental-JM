@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Conexión a base de datos.
 
 - SQLite (por defecto): un archivo dentro del contenedor, en DATA_DIR (./data en local). En Render, DATA_DIR

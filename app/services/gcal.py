@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Integración con Google Calendar.
 
 1. Sin configuración: al agendar, botón "Agregar a Google Calendar" con el evento prellenado.

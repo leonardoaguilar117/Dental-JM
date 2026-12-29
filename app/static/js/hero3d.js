@@ -1,3 +1,4 @@
+// Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 // Escena del tablero: molar flotante + anillo orbital (ShaderMaterial) + destellos (Points con shader).
 import * as THREE from "three";
 import { createStage, enamelMaterial, detailedMolarGeometry, contactShadow, css, reduceMotion, hasWebGL } from "./dental3d.js?v=4";

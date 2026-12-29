@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Punto de entrada FastAPI · Odontrick."""
 import logging
 from urllib.parse import urlsplit

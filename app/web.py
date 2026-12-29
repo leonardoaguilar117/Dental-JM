@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Helpers compartidos por los routers: sesión, plantillas, mensajes flash."""
 from __future__ import annotations
 

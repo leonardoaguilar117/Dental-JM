@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Datos del consultorio: se capturan en la app (instalación y Configuración) y se guardan en la base.
 
 Al arrancar y al guardar se copian a `config.CLINIC_*`, de donde los leen plantillas, mensajes y documentos.

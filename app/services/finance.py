@@ -1,3 +1,4 @@
+# Copyright © 2026 Leonardo Aguilar Martínez. Todos los derechos reservados. Ver LICENSE.
 """Cálculo de ingresos, egresos y cuentas por cobrar.
 
 Reglas:
