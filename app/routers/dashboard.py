@@ -4,6 +4,7 @@ from fastapi import APIRouter, Depends, Request
 from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
+from .. import config
 from ..database import get_db
 from ..models import Appointment, Patient, User
 from ..services import finance, inventory, notifications
@@ -40,7 +41,7 @@ def dashboard(request: Request, periodo: str = "6", db: Session = Depends(get_db
     if next_appt and next_appt.patient.phone:
         next_wa = whatsapp_link(next_appt.patient.phone,
                                 f"Hola {next_appt.patient.first_name}, te esperamos el {fecha(next_appt.start, 'larga')} "
-                                f"a las {next_appt.start:%H:%M} en el Consultorio Dental JM.")
+                                f"a las {next_appt.start:%H:%M} en {config.CLINIC_NAME}.")
 
     # tira de la semana: hoy y los días siguientes (sin domingo, el consultorio no abre)
     counts = {}

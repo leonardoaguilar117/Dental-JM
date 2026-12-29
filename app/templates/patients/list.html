@@ -35,7 +35,7 @@
         {% set mybal = p.balance_for(user.id) %}<td class="num pt-debt">{% if mybal > 0 %}<b class="owe-amt">{{ mybal|money0 }}</b>{% else %}<span class="pill pill-ok">Al corriente</span>{% endif %}</td>
         <td class="num row-actions pt-actions">
           {% if mybal > 0 %}<a class="btn btn-xs btn-primary" href="/pacientes/{{ p.id }}?cobrar=1">{{ icon('wallet') }} Cobrar</a>{% endif %}
-          {% if p.phone %}<a class="btn btn-xs" href="{{ wa(p.phone, 'Hola ' ~ p.first_name ~ ', te saludamos del Consultorio Dental JM.') }}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp a {{ p.full_name }}">{{ icon('message') }}</a>{% endif %}
+          {% if p.phone %}<a class="btn btn-xs" href="{{ wa(p.phone, 'Hola ' ~ p.first_name ~ ', te saludamos de ' ~ cfg.CLINIC_NAME ~ '.') }}" target="_blank" rel="noopener" title="WhatsApp" aria-label="WhatsApp a {{ p.full_name }}">{{ icon('message') }}</a>{% endif %}
           <a class="btn btn-xs" href="/citas/nueva?paciente={{ p.id }}" title="Agendar">{{ icon('calendar') }}</a>
         </td>
       </tr>

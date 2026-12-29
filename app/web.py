@@ -39,8 +39,14 @@ class Forbidden(Exception):
 def current_user(request: Request, db: Session = Depends(get_db)) -> User:
     uid = request.session.get("uid")
     user = db.get(User, uid) if uid else None
-    if not user:
+    if not user or not user.active:
         raise NotAuthenticated()
+    return user
+
+
+def admin_user(user: User = Depends(current_user)) -> User:
+    if not user.is_admin:
+        raise Forbidden()
     return user
 
 
@@ -95,7 +101,7 @@ def _nav_counts(db: Session, user: User) -> dict:
 
 
 def render(request: Request, template: str, db: Session, user: User | None, **ctx):
-    theme = request.cookies.get("jm_theme", DEFAULT_THEME)
+    theme = request.cookies.get("odk_theme", DEFAULT_THEME)
     ctx.update(
         user=user,
         flashes=pop_flash(request),

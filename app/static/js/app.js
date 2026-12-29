@@ -1,4 +1,4 @@
-// Consultorio Dental JM · interacciones
+// Odontrick · interacciones
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ---- Menú móvil (cajón) ----
@@ -111,7 +111,7 @@ function initCounters() {
     if (!isFinite(target)) return;
     const final = el.textContent;
     el.textContent = fmt(0, money);  // arranca en cero y cuenta cuando termina la entrada desde el login
-    (window.jmAfterEnter || ((f) => f()))(() => {
+    (window.odkAfterEnter || ((f) => f()))(() => {
     const t0 = performance.now(), dur = 650;
     const step = (now) => {
       const p = Math.min(1, (now - t0) / dur);
@@ -157,7 +157,7 @@ function initThemePicker() {
   }));
 }
 function applyTheme(key, x, y) {
-  document.cookie = `jm_theme=${key}; path=/; max-age=31536000; samesite=lax`;
+  document.cookie = `odk_theme=${key}; path=/; max-age=31536000; samesite=lax`;
   const root = document.documentElement;
   const swap = () => {
     root.dataset.theme = key;
@@ -229,7 +229,7 @@ function initReveal() {
   const blocks = [...document.querySelectorAll("[data-rv]")];
   if (!blocks.length || reduceMotion || !("IntersectionObserver" in window)) return;
   // el inicio se abre muchas veces al día: la entrada completa solo la primera vez de la sesión
-  const key = "jm_rv_" + location.pathname;
+  const key = "odk_rv_" + location.pathname;
   try { if (sessionStorage.getItem(key)) return; sessionStorage.setItem(key, "1"); } catch (e) {}
   document.documentElement.classList.add("rv-on");
   blocks.forEach((b) => b.classList.add("rv-wait"));
@@ -242,7 +242,7 @@ function initReveal() {
         io.unobserve(e.target);
       });
   }, { threshold: 0.12, rootMargin: "0px 0px -6% 0px" });
-  (window.jmAfterEnter || ((f) => f()))(() => blocks.forEach((b) => io.observe(b)));
+  (window.odkAfterEnter || ((f) => f()))(() => blocks.forEach((b) => io.observe(b)));
 }
 
 // ---- Móvil: hoja "Más" con las secciones que no caben en la barra ----

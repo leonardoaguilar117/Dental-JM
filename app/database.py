@@ -9,14 +9,20 @@ import os
 from sqlalchemy import create_engine, event
 from sqlalchemy.orm import DeclarativeBase, sessionmaker
 
-DATA_DIR = os.getenv("DATA_DIR", "").strip() or "data"
+from .config import DATA_DIR
+
+
+def _sqlite_file() -> str:
+    """odontrick.db; si ya existe una base con el nombre anterior (crm_dental.db), se sigue usando esa."""
+    new, old = os.path.join(DATA_DIR, "odontrick.db"), os.path.join(DATA_DIR, "crm_dental.db")
+    return old if os.path.exists(old) and not os.path.exists(new) else new
 
 
 def _database_url() -> str:
     url = os.getenv("DATABASE_URL", "").strip()
     if not url:
         os.makedirs(DATA_DIR, exist_ok=True)
-        return f"sqlite:///{os.path.join(DATA_DIR, 'crm_dental.db')}"
+        return f"sqlite:///{_sqlite_file()}"
     # Render entrega URLs "postgres://", SQLAlchemy necesita "postgresql://"
     if url.startswith("postgres://"):
         url = url.replace("postgres://", "postgresql://", 1)

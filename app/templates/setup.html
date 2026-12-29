@@ -1,0 +1,50 @@
+{% extends "base.html" %}
+{% from "_icons.html" import icon, theme_picker, logo %}
+{% block title %}Instalación{% endblock %}
+{% block flashes %}{% endblock %}{# el aviso va dentro del formulario #}
+{% block public %}
+<div class="setup">
+  <header class="login-top">
+    <span class="login-brand"><span class="dock-mark">{{ logo() }}</span><span><b>{{ cfg.APP_NAME }}</b><small>{{ cfg.APP_TAGLINE }}</small></span></span>
+    {{ theme_picker(theme|default('lavanda')) }}
+  </header>
+  <form method="post" action="/instalar" class="setup-form">
+    <h1>Configura tu consultorio</h1>
+    <p class="muted">Solo se hace una vez. Después puedes cambiar los datos y agregar a más doctores en Configuración.</p>
+    {% for m in flashes %}
+    <p class="login-alert {{ 'is-error' if m.k == 'error' }}" role="alert">{{ icon('alert') }}<span>{{ m.m }}</span></p>
+    {% endfor %}
+
+    {% if need_code %}
+    <div class="field">
+      <label for="code">Código de instalación</label>
+      <input type="text" id="code" name="code" required maxlength="60" autocomplete="off" autocapitalize="characters" spellcheck="false">
+      <p class="hint">Aparece en el log del servidor al arrancar (en Render: tu servicio → Logs).</p>
+    </div>
+    {% endif %}
+
+    <h2>Consultorio</h2>
+    <div class="field"><label for="name">Nombre del consultorio</label><input type="text" id="name" name="name" required maxlength="120" value="{{ f.name }}"></div>
+    <div class="form-grid">
+      <div class="field"><label for="city">Ciudad</label><input type="text" id="city" name="city" maxlength="80" value="{{ f.city }}"></div>
+      <div class="field"><label for="phone">Teléfono</label><input type="tel" id="phone" name="phone" maxlength="20" value="{{ f.phone }}"></div>
+    </div>
+
+    <h2>Tu cuenta de administrador</h2>
+    <div class="form-grid">
+      <div class="field"><label for="title">Título</label>
+        <select id="title" name="title">{% for t in titles %}<option value="{{ t }}" {{ 'selected' if f.title == t }}>{{ t or 'Sin título' }}</option>{% endfor %}</select></div>
+      <div class="field"><label for="specialty">Especialidad</label><input type="text" id="specialty" name="specialty" maxlength="80" value="{{ f.specialty }}" placeholder="Odontología general"></div>
+      <div class="field"><label for="first_name">Nombre</label><input type="text" id="first_name" name="first_name" required maxlength="50" value="{{ f.first_name }}" autocomplete="given-name"></div>
+      <div class="field"><label for="last_name">Apellidos</label><input type="text" id="last_name" name="last_name" required maxlength="60" value="{{ f.last_name }}" autocomplete="family-name"></div>
+    </div>
+    <div class="field"><label for="username">Usuario para entrar</label><input type="text" id="username" name="username" required minlength="3" maxlength="50" value="{{ f.username }}" autocomplete="username" autocapitalize="none" spellcheck="false"></div>
+    <div class="form-grid">
+      <div class="field"><label for="password">Contraseña (mín. 10)</label><input type="password" id="password" name="password" required minlength="10" maxlength="200" autocomplete="new-password"></div>
+      <div class="field"><label for="confirm">Repite la contraseña</label><input type="password" id="confirm" name="confirm" required minlength="10" maxlength="200" autocomplete="new-password"></div>
+    </div>
+    <label class="check mb"><input type="checkbox" name="can_inventory" value="1" {{ 'checked' if not f or f.can_inventory }}> Llevar inventario y ventas de productos dentales</label>
+    <button class="btn btn-primary">Terminar instalación</button>
+  </form>
+</div>
+{% endblock %}

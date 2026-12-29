@@ -1,8 +1,8 @@
 ---
-name: Consultorio Dental JM
+name: Odontrick
 description: Sistema de gestión del consultorio, con estilo de app y paleta Lavanda (tema claro y oscuro).
 colors:
-  marino-jm: "#012880"
+  marino: "#012880"
   marino-hover: "#0a3aa8"
   verde-encia: "#85b559"
   verde-encia-hondo: "#6e9c45"
@@ -58,7 +58,7 @@ spacing:
   pad-mobile: "16px"
 components:
   button-primary:
-    backgroundColor: "{colors.marino-jm}"
+    backgroundColor: "{colors.marino}"
     textColor: "{colors.hoja}"
     rounded: "{rounded.control}"
     height: "36px"
@@ -80,17 +80,17 @@ components:
     textColor: "{colors.tinta}"
     rounded: "{rounded.card}"
   quick-tile-navy:
-    backgroundColor: "{colors.marino-jm}"
+    backgroundColor: "{colors.marino}"
     textColor: "{colors.hoja}"
     rounded: "{rounded.tile}"
     padding: "16px 18px 18px"
   day-chip-today:
-    backgroundColor: "{colors.marino-jm}"
+    backgroundColor: "{colors.marino}"
     textColor: "{colors.hoja}"
     rounded: "16px"
 ---
 
-# Design System: Consultorio Dental JM
+# Design System: Odontrick
 
 ## Overview
 
@@ -102,7 +102,7 @@ La densidad es cómoda, no apretada: los dos doctores la usan entre pacientes, e
 
 **Key Characteristics:**
 - Marco lavanda (#c0cde6) que envuelve una hoja blanca de esquinas amplias (26px).
-- Marino JM (#012880) como color de autoridad: acción principal, día de hoy, héroe del inicio.
+- Marino (#012880) como color de autoridad: acción principal, día de hoy, héroe del inicio.
 - Verde encía (#85b559) para lo que se manda al paciente (WhatsApp) y como subrayado de los botones primarios.
 - Tarjetas con sombra suave tintada de marino, sin borde duro, en el tablero.
 - 3D (molar y tipodonto) como pieza de identidad, no como adorno.
@@ -113,7 +113,7 @@ La densidad es cómoda, no apretada: los dos doctores la usan entre pacientes, e
 Paleta del logo del consultorio: un marino de autoridad, un verde de encía cálido y dos lavandas que suavizan todo lo demás.
 
 ### Primary
-- **Marino JM** (#012880): botón primario, día de hoy en la semana, héroe del inicio, mosaico "Recordatorios", texto de datos. En tema noche el primario pasa a lavanda claro (#b8b0dc) con texto tinta.
+- **Marino** (#012880): botón primario, día de hoy en la semana, héroe del inicio, mosaico "Recordatorios", texto de datos. En tema noche el primario pasa a lavanda claro (#b8b0dc) con texto tinta.
 
 ### Secondary
 - **Verde encía** (#85b559): botones de WhatsApp (enviar, confirmar), subrayado de 3px de los botones primarios, primer pendiente del día, anillo de los pacientes de hoy. Su versión honda (#6e9c45) sirve para bordes y hovers.
@@ -205,7 +205,7 @@ Molar flotante con anillo orbital en el héroe y tipodonto interactivo en la fic
 - **Do** usar el verde encía (#85b559) solo para acciones hacia el paciente y el subrayado primario.
 - **Do** usar cifras tabulares en dinero, horas y fechas.
 - **Do** escalonar las entradas por tipo de bloque (despliegue en el héroe, difuminado en tarjetas, rebote leve en mosaicos y chips) y respetar `prefers-reduced-motion`.
-- **Do** usar el logo Dental JM (macro `logo`) como marca; nunca otro ícono de diente genérico en su lugar.
+- **Do** usar el logo Odontrick (macro `logo`) como marca; nunca otro ícono de diente genérico en su lugar.
 
 ### Don't:
 - **Don't** inventar testimonios, reseñas, cifras ni pacientes; solo datos reales del consultorio.

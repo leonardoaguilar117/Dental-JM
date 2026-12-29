@@ -1,11 +1,11 @@
 @echo off
 setlocal
 chcp 65001 >nul
-title Consultorio Dental JM - servidor local
+title Odontrick - servidor local
 cd /d "%~dp0"
 
 echo ============================================
-echo   Consultorio Dental JM - ejecucion local
+echo   Odontrick - ejecucion local
 echo ============================================
 echo.
 
@@ -18,11 +18,15 @@ if errorlevel 1 (
     exit /b 1
 )
 
-rem --- 2. Reiniciar datos demo si se pide: run_local.bat reset ---
-if /i "%~1"=="reset" (
-    if exist "data\crm_dental.db" (
-        del /q "data\crm_dental.db"
-        echo [OK] Base de datos local borrada. Se recargaran los datos demo.
+rem --- 2. Modo: normal (datos reales en .\data) o demo (datos ficticios en .\data_demo) ---
+set "DATA_DIR=data"
+set "SEED="
+if /i "%~1"=="demo" (
+    set "DATA_DIR=data_demo"
+    set "SEED=demo"
+    if /i "%~2"=="reset" if exist "data_demo\odontrick.db" (
+        del /q "data_demo\odontrick.db*"
+        echo [OK] Demostracion reiniciada.
     )
 )
 
@@ -54,26 +58,30 @@ if errorlevel 1 (
     echo [2/3] Dependencias ya instaladas.
 )
 
-rem --- 5. Variables de entorno locales (SQLite en .\data) ---
-set "SECRET_KEY=clave-local-solo-para-pruebas"
-set "SEED_DEMO=true"
+rem --- 5. Variables locales (la app genera su propia clave secreta en DATA_DIR) ---
+set "SECRET_KEY="
+set "SEED_DEMO="
 set "DATABASE_URL="
+set "ENVIRONMENT="
 set "PORT=8000"
 
 echo [3/3] Iniciando servidor en http://localhost:%PORT%
 echo.
-echo   Usuarios demo:  jimena / demo123   (con inventario)
-echo                   carlos / demo123
-echo   API docs:       http://localhost:%PORT%/api/docs
+if "%SEED%"=="demo" (
+    echo   DEMOSTRACION con datos ficticios. Usuarios: ana / demo123  y  pablo / demo123
+) else (
+    echo   La primera vez se abre el asistente para configurar tu consultorio.
+    echo   Tus datos se guardan en la carpeta "data": respaldala.
+    echo   Para ver una demostracion:  run_local.bat demo
+)
 echo.
 echo   Para detener el servidor presiona Ctrl+C.
-echo   Para reiniciar los datos demo:  run_local.bat reset
 echo.
 
 rem Abre el navegador unos segundos despues de arrancar
 start "" /min cmd /c "timeout /t 4 >nul & start http://localhost:%PORT%"
 
-".venv\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port %PORT% --reload
+".venv\Scripts\python.exe" -m uvicorn app.main:app --host 127.0.0.1 --port %PORT%
 
 echo.
 echo Servidor detenido.

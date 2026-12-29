@@ -1,4 +1,4 @@
-"""Datos iniciales (config.SEED): "demo" carga la demostración completa; "inicial", los doctores y 4 pacientes."""
+"""Demostración (SEED=demo): doctores, pacientes, citas, finanzas e inventario ficticios."""
 from __future__ import annotations
 
 import json
@@ -15,7 +15,7 @@ from .models import (Appointment, ClinicalNote, Expense, Lot, MedicalHistory, Mo
 from .utils import add_months, hash_password, month_bounds, now_local, today_local
 
 PATIENTS = [
-    # nombre, apellidos, sexo, edad, doctor(0=Jimena,1=Carlos), ocupación
+    # nombre, apellidos, sexo, edad, doctor(0=Ana,1=Pablo), ocupación
     ("Valeria", "Ramírez Soto", "Femenino", 15, 0, "Estudiante"),
     ("Diego", "Hernández Cruz", "Masculino", 17, 0, "Estudiante"),
     ("Sofía", "Martínez Peña", "Femenino", 24, 0, "Diseñadora"),
@@ -38,40 +38,31 @@ UPPER = [18, 17, 16, 15, 14, 13, 12, 11, 21, 22, 23, 24, 25, 26, 27, 28]
 LOWER = [48, 47, 46, 45, 44, 43, 42, 41, 31, 32, 33, 34, 35, 36, 37, 38]
 
 
-# modo "inicial": dos pacientes por doctor (una mujer y un hombre cada uno)
-INITIAL_PATIENTS = (0, 1, 5, 6)  # Valeria, Diego (Dra. Jimena) · Andrés, Mariana (Dr. Juan Carlos)
-
-
-def seed_if_empty(db: Session, mode: str | None = None) -> None:
-    mode = mode or config.SEED
-    if mode == "ninguno" or db.scalar(select(User.id).limit(1)):
+def seed_if_empty(db: Session) -> None:
+    if db.scalar(select(User.id).limit(1)):
         return
-    if config.IS_PRODUCTION and not config.DEMO_PASSWORD:
-        raise RuntimeError("Falta configurar en Render > Environment:\n  - DEMO_PASSWORD: la contraseña inicial de "
-                           "jimena y carlos (se usa solo al crear las cuentas; luego cada uno la cambia en Configuración)")
     if config.IS_PRODUCTION and len(config.DEMO_PASSWORD) < 10:
-        raise RuntimeError("DEMO_PASSWORD debe tener al menos 10 caracteres.")
+        raise RuntimeError("SEED=demo en producción necesita DEMO_PASSWORD (mínimo 10 caracteres): es la contraseña "
+                           "de las cuentas de demostración ana y pablo.")
     pwd = config.DEMO_PASSWORD or "demo123"  # demo123 solo en local
-    logging.getLogger("seed").info("Base vacía: creando datos iniciales (modo %s).", mode)
+    logging.getLogger("seed").info("Base vacía: cargando la demostración.")
     rnd = random.Random(42)
     today = today_local()
     now = now_local()
 
-    jimena = User(username="jimena", full_name="Dra. Jimena Juárez Aguilar", short_name="Dra. Jimena",
+    ana = User(username="ana", full_name="Dra. Ana Ejemplo Demo", short_name="Dra. Ana", is_admin=True,
                   specialty="Ortodoncia", password_hash=hash_password(pwd), color="#418d96",
                   phone="5512345678", can_inventory=True, shared_expense_pct=50)
-    carlos = User(username="carlos", full_name="Dr. Juan Carlos Montaño López", short_name="Dr. Juan Carlos",
+    pablo = User(username="pablo", full_name="Dr. Pablo Ejemplo Demo", short_name="Dr. Pablo",
                   specialty="Estética dental", password_hash=hash_password(pwd), color="#6c4813",
                   phone="5587654321", can_inventory=False, shared_expense_pct=50)
-    db.add_all([jimena, carlos])
+    db.add_all([ana, pablo])
     db.flush()
-    docs = [jimena, carlos]
+    docs = [ana, pablo]
 
     # ---------- Pacientes + historia clínica ----------
     patients = []
     for i, (fn, ln, sex, age, d, occ) in enumerate(PATIENTS):
-        if mode != "demo" and i not in INITIAL_PATIENTS:
-            continue
         bd = today.replace(year=today.year - age) - timedelta(days=rnd.randint(10, 300))
         p = Patient(first_name=fn, last_name=ln, sex=sex, birth_date=bd,
                     phone=f"55{rnd.randint(10000000, 99999999)}",
@@ -122,10 +113,6 @@ def seed_if_empty(db: Session, mode: str | None = None) -> None:
         ))
         patients.append((p, d))
 
-    if mode != "demo":   # inicial: solo doctores y pacientes con su expediente
-        db.commit()
-        return
-
     # ---------- Tratamientos + pagos ----------
     catalog_j = [("Ortodoncia fija brackets metálicos", 28000, 24), ("Ortodoncia con alineadores", 42000, 18),
                  ("Ortodoncia brackets estéticos (zafiro)", 35000, 24), ("Retenedores Essix", 2800, 1),
@@ -166,13 +153,13 @@ def seed_if_empty(db: Session, mode: str | None = None) -> None:
 
     # Extracción de terceros molares previo a ortodoncia
     p_cx = patients[2][0]
-    t_cx = Treatment(patient_id=p_cx.id, doctor_id=jimena.id,
+    t_cx = Treatment(patient_id=p_cx.id, doctor_id=ana.id,
                      name="Extracción de terceros molares (4) previo a ortodoncia", total=9500,
                      sessions_planned=2, sessions_done=0, status="en proceso",
                      created_at=now - timedelta(days=10), description="Extracción y control post-quirúrgico")
     db.add(t_cx)
     db.flush()
-    db.add(Payment(treatment_id=t_cx.id, patient_id=p_cx.id, doctor_id=jimena.id, amount=4000,
+    db.add(Payment(treatment_id=t_cx.id, patient_id=p_cx.id, doctor_id=ana.id, amount=4000,
                    date=today - timedelta(days=9), method="Transferencia"))
 
     # ---------- Citas (últimos 45 días + próximos 21) ----------
@@ -212,14 +199,14 @@ def seed_if_empty(db: Session, mode: str | None = None) -> None:
     # citas de cirugía (jueves próximo, tarde)
     d_cx = today + timedelta(days=(3 - today.weekday()) % 7 or 7)
     s_cx = datetime.combine(d_cx, datetime.min.time()).replace(hour=16)
-    db.add(Appointment(patient_id=p_cx.id, doctor_id=jimena.id, start=s_cx,
+    db.add(Appointment(patient_id=p_cx.id, doctor_id=ana.id, start=s_cx,
                        end=s_cx + timedelta(minutes=120), type="Extracción / cirugía", status="confirmada",
                        notes="Extracción de 18, 28, 38, 48 bajo anestesia local. Traer radiografía panorámica."))
     p_cx2 = patients[10][0]
     s_cx2 = s_cx + timedelta(days=5, hours=1)
     if s_cx2.weekday() == 6:
         s_cx2 += timedelta(days=1)
-    db.add(Appointment(patient_id=p_cx2.id, doctor_id=carlos.id, start=s_cx2,
+    db.add(Appointment(patient_id=p_cx2.id, doctor_id=pablo.id, start=s_cx2,
                        end=s_cx2 + timedelta(minutes=90), type="Extracción / cirugía", status="programada",
                        notes="Valoración y extracción de tercer molar inferior"))
 
@@ -233,7 +220,7 @@ def seed_if_empty(db: Session, mode: str | None = None) -> None:
     for pi, di, off, kind in reminder_specs:
         db.add(Reminder(patient_id=patients[pi][0].id, doctor_id=docs[di].id, due_date=today + timedelta(days=off),
                         kind=kind, auto=True))
-    db.add(Reminder(patient_id=patients[8][0].id, doctor_id=carlos.id, due_date=today - timedelta(days=12),
+    db.add(Reminder(patient_id=patients[8][0].id, doctor_id=pablo.id, due_date=today - timedelta(days=12),
                     kind="Limpieza semestral", status="enviado", sent_at=now - timedelta(days=12)))
 
     # ---------- Gastos (6 meses) ----------
@@ -245,29 +232,29 @@ def seed_if_empty(db: Session, mode: str | None = None) -> None:
         def d(day):
             return s.replace(day=min(day, last_day))
 
-        shared = [("Renta del consultorio", "Renta", 14000, 1, jimena), ("Luz CFE", "Luz", rnd.randint(1100, 1600), 8, carlos),
-                  ("Agua", "Agua", rnd.randint(280, 420), 10, jimena), ("Internet y teléfono", "Internet / teléfono", 649, 5, carlos),
-                  ("Servicio de limpieza", "Limpieza / insumos generales", 1800, 15, jimena),
-                  ("Contador", "Impuestos / contador", 1500, 17, carlos)]
+        shared = [("Renta del consultorio", "Renta", 14000, 1, ana), ("Luz CFE", "Luz", rnd.randint(1100, 1600), 8, pablo),
+                  ("Agua", "Agua", rnd.randint(280, 420), 10, ana), ("Internet y teléfono", "Internet / teléfono", 649, 5, pablo),
+                  ("Servicio de limpieza", "Limpieza / insumos generales", 1800, 15, ana),
+                  ("Contador", "Impuestos / contador", 1500, 17, pablo)]
         for concept, cat, amt, day, payer in shared:
             if s.replace(day=min(day, 28)) <= today:
                 db.add(Expense(date=d(day), concept=concept, category=cat, amount=amt, is_shared=True,
                                owner_id=payer.id, recurring=True, created_by_id=payer.id, method="Transferencia"))
         personal = [
-            (jimena, "Compra brackets y arcos (depósito)", "Compra de inventario", rnd.randint(3500, 6500), 6),
-            (jimena, "Laboratorio retenedores / aparatos", "Laboratorio", rnd.randint(1200, 2800), 12),
-            (jimena, "Publicidad Instagram ortodoncia", "Publicidad", 800, 20),
-            (carlos, "Laboratorio dental (carillas / coronas)", "Laboratorio", rnd.randint(4500, 9000), 9),
-            (carlos, "Resinas y adhesivos 3M", "Material dental", rnd.randint(1500, 3200), 14),
-            (carlos, "Gel blanqueador Opalescence", "Material dental", rnd.randint(900, 1800), 22),
-            (carlos, "Mantenimiento lámpara de fotocurado", "Mantenimiento de equipo", rnd.choice([0, 0, 950]), 25),
+            (ana, "Compra brackets y arcos (depósito)", "Compra de inventario", rnd.randint(3500, 6500), 6),
+            (ana, "Laboratorio retenedores / aparatos", "Laboratorio", rnd.randint(1200, 2800), 12),
+            (ana, "Publicidad Instagram ortodoncia", "Publicidad", 800, 20),
+            (pablo, "Laboratorio dental (carillas / coronas)", "Laboratorio", rnd.randint(4500, 9000), 9),
+            (pablo, "Resinas y adhesivos 3M", "Material dental", rnd.randint(1500, 3200), 14),
+            (pablo, "Gel blanqueador Opalescence", "Material dental", rnd.randint(900, 1800), 22),
+            (pablo, "Mantenimiento lámpara de fotocurado", "Mantenimiento de equipo", rnd.choice([0, 0, 950]), 25),
         ]
         for owner, concept, cat, amt, day in personal:
             if amt and s.replace(day=min(day, 28)) <= today:
                 db.add(Expense(date=d(day), concept=concept, category=cat, amount=amt, owner_id=owner.id,
                                created_by_id=owner.id, method=rnd.choice(["Tarjeta crédito", "Transferencia"])))
 
-    # ---------- Inventario (depósito de la Dra. Jimena) ----------
+    # ---------- Inventario  ----------
     products = [
         # sku, nombre, cat, marca, unidad, min, costo, venta, caduca, [(qty, días a caducidad)]
         ("ORT-001", "Brackets metálicos Roth 0.022 (kit 20)", "Ortodoncia", "American Orthodontics", "kit", 5, 380, 650, False, [(14, None)]),
@@ -298,9 +285,9 @@ def seed_if_empty(db: Session, mode: str | None = None) -> None:
     for sku, name, cat, brand, unit, mn, cost, sale, exp, lots in products:
         if sku == "HIG-003":
             sale = 340
-        pr = Product(owner_id=jimena.id, sku=sku, name=name, category=cat, brand=brand, unit=unit, min_stock=mn,
+        pr = Product(owner_id=ana.id, sku=sku, name=name, category=cat, brand=brand, unit=unit, min_stock=mn,
                      cost_price=cost, sale_price=sale, tracks_expiry=exp,
-                     supplier=rnd.choice(["Depósito Dental Villa de Cortés", "Dentalia Proveedores", "OrthoMex"]))
+                     supplier=rnd.choice(["Proveedor de ejemplo A", "Proveedor de ejemplo B", "Proveedor de ejemplo C"]))
         db.add(pr)
         db.flush()
         for qty, days in lots:
@@ -311,7 +298,7 @@ def seed_if_empty(db: Session, mode: str | None = None) -> None:
             db.add(lot)
             db.flush()
             em = Movement(product_id=pr.id, lot_id=lot.id, kind="entrada", quantity=qty, unit_price=cost,
-                          reason="Compra a proveedor", user_id=jimena.id,
+                          reason="Compra a proveedor", user_id=ana.id,
                           date=datetime.combine(received, datetime.min.time()).replace(hour=10) - timedelta(days=180))
             db.add(em)
             entry_movs[lot.id] = em
@@ -331,7 +318,7 @@ def seed_if_empty(db: Session, mode: str | None = None) -> None:
         db.add(Movement(product_id=pr.id, lot_id=lot.id, kind=kind, quantity=-qty,
                         unit_price=pr.sale_price if kind == "venta" else pr.cost_price,
                         reason="Venta mostrador" if kind == "venta" else "Uso en consulta",
-                        user_id=jimena.id, date=when))
+                        user_id=ana.id, date=when))
         # el kardex cuadra: la entrada original incluía lo que después se vendió/usó
         entry_movs[lot.id].quantity += qty
     db.commit()

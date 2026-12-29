@@ -1,4 +1,4 @@
-"""Depósito dental: solo visible para usuarios con can_inventory (Dra. Jimena)."""
+"""Depósito dental: solo visible para usuarios con can_inventory."""
 import csv
 import io
 

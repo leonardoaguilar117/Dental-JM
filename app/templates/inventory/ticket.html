@@ -5,7 +5,7 @@
 <div class="print-sheet" style="max-width:560px">
   <div class="doc-head">
     <div><h1>Nota de venta</h1><small class="muted">Folio {{ tk.code }} · Comprobante simple (no fiscal)</small></div>
-    <div style="text-align:right"><b>Consultorio Dental JM</b><br><small class="muted">{{ tk.date|fecha('larga') }}</small></div>
+    <div style="text-align:right"><b>{{ cfg.CLINIC_NAME }}</b><br><small class="muted">{{ tk.date|fecha('larga') }}</small></div>
   </div>
   <dl>
     <dt>Cliente</dt><dd>{{ tk.customer }}</dd>

@@ -9,6 +9,7 @@ from ..database import get_db
 from ..models import User
 from ..utils import hash_password, verify_password
 from ..web import flash, redirect, render
+from .setup import needs_setup
 
 router = APIRouter()
 
@@ -29,12 +30,16 @@ def _locked(key: tuple[str, str]) -> bool:
 
 @router.get("/login")
 def login_form(request: Request, db: Session = Depends(get_db)):
-    if request.session.get("uid"):
+    if needs_setup(db):
+        return redirect("/instalar")
+    uid = request.session.get("uid")
+    user = db.get(User, uid) if uid else None
+    if user and user.active:
         return redirect("/")
     # un solo acceso para todo el consultorio: cada quien escribe su usuario (la pantalla no lista las cuentas)
-    # la pista "demo123" solo se muestra donde esa es de verdad la contraseña (local sin DEMO_PASSWORD)
+    # la pista "demo123" solo se muestra donde esa es de verdad la contraseña (demo local sin DEMO_PASSWORD)
     return render(request, "login.html", db, None, last_user=request.session.pop("_last_user", ""),
-                  demo_hint=not config.IS_PRODUCTION and not config.DEMO_PASSWORD)
+                  demo_hint=config.SEED == "demo" and not config.IS_PRODUCTION and not config.DEMO_PASSWORD)
 
 
 @router.post("/login")
@@ -48,7 +53,7 @@ async def login(request: Request, db: Session = Depends(get_db)):
     user = db.scalar(select(User).where(User.username == username))
     # siempre se calcula un hash (aunque el usuario no exista) para no revelar qué usuarios existen
     ok = verify_password(str(form.get("password", ""))[:200], user.password_hash if user else _DUMMY_HASH)
-    if not user or not ok:
+    if not user or not ok or not user.active:
         n, _ = _fails.get(key, (0, 0.0))
         _fails[key] = (n + 1, time.time())
         flash(request, "Usuario o contraseña incorrectos.", "error")

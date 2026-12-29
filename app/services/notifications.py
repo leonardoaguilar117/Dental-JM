@@ -6,6 +6,7 @@ from datetime import datetime, timedelta
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from .. import config
 from ..config import REMINDER_WINDOW_DAYS
 from ..models import Appointment, Payment, Reminder, Treatment, User
 from ..utils import fecha, today_local, whatsapp_link
@@ -15,7 +16,7 @@ from . import inventory
 def reminder_message(r: Reminder) -> str:
     if r.message:
         return r.message
-    return (f"Hola {r.patient.first_name}, te saludamos del Consultorio Dental JM de parte de "
+    return (f"Hola {r.patient.first_name}, te saludamos de {config.CLINIC_NAME} de parte de "
             f"{r.doctor.short_name}. Te recordamos que ya corresponde tu {r.kind.lower()}. "
             f"¿Te gustaría agendar tu cita? Responde este mensaje y con gusto te apartamos un horario.")
 
@@ -27,7 +28,7 @@ def confirmation_message(a: Appointment) -> str:
 
 
 def balance_message(t: Treatment) -> str:
-    return (f"Hola {t.patient.first_name}, te saludamos del Consultorio Dental JM. Te compartimos que tu "
+    return (f"Hola {t.patient.first_name}, te saludamos de {config.CLINIC_NAME}. Te compartimos que tu "
             f"tratamiento \"{t.name}\" tiene un saldo pendiente de ${t.balance:,.2f}. "
             f"Puedes realizar tu abono en tu próxima visita o por transferencia. ¡Gracias!")
 
@@ -92,4 +93,4 @@ def payment_message(pay) -> str:
     t = pay.treatment
     rest = (f"Saldo pendiente: ${t.balance:,.2f}." if t.balance > 0 else "Tu tratamiento quedó liquidado.")
     return (f"Hola {pay.patient.first_name}, recibimos tu pago de ${pay.amount:,.2f} ({pay.method.lower()}) "
-            f"por {t.name.lower()} el {fecha(pay.date)}. {rest} ¡Gracias! — {pay.doctor.short_name}, Consultorio Dental JM")
+            f"por {t.name.lower()} el {fecha(pay.date)}. {rest} ¡Gracias! — {pay.doctor.short_name}, {config.CLINIC_NAME}")

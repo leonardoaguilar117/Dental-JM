@@ -5,7 +5,7 @@
 {% block content %}
 <div class="print-sheet">
   <div class="doc-head">
-    <div><h1>Presupuesto de tratamiento</h1><small class="muted">Consultorio Dental JM · Folio P-{{ '%05d'|format(t.id) }}</small></div>
+    <div><h1>Presupuesto de tratamiento</h1><small class="muted">{{ cfg.CLINIC_NAME }} · Folio P-{{ '%05d'|format(t.id) }}</small></div>
     <div style="text-align:right"><b>{{ t.doctor.full_name }}</b><br><small class="muted">{{ t.doctor.specialty }}</small><br><small class="muted">{{ t.created_at|fecha('larga') }}</small></div>
   </div>
   <dl>

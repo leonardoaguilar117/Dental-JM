@@ -1,4 +1,4 @@
-"""Punto de entrada FastAPI · Consultorio Dental JM (demo ilustrativo)."""
+"""Punto de entrada FastAPI · Odontrick."""
 import logging
 from urllib.parse import urlsplit
 
@@ -10,7 +10,8 @@ from starlette.middleware.sessions import SessionMiddleware
 
 from . import config
 from .database import Base, SessionLocal, engine
-from .routers import appointments, auth, dashboard, finance, inventory, patients, reminders, settings
+from .routers import appointments, auth, dashboard, finance, inventory, patients, reminders, settings, setup
+from .services import clinic
 from .web import BASE_DIR, Forbidden, NotAuthenticated, redirect, templates
 
 logging.basicConfig(level=logging.INFO)
@@ -22,8 +23,11 @@ def _check_production() -> None:
     if not config.IS_PRODUCTION:
         return
     missing = []
-    if config.SECRET_KEY == config.DEFAULT_SECRET or len(config.SECRET_KEY) < 32:
-        missing.append("SECRET_KEY: un valor aleatorio de al menos 32 caracteres (en Render: Add Environment Variable > Generate)")
+    if not config.SECRET_KEY:
+        missing.append("SECRET_KEY: la app no pudo guardar una propia en DATA_DIR. Revisa DATA_DIR o define "
+                       "SECRET_KEY con un valor aleatorio de al menos 32 caracteres")
+    elif len(config.SECRET_KEY) < 32:
+        missing.append("SECRET_KEY: usa un valor aleatorio de al menos 32 caracteres, o quítala y la app genera la suya")
     if not os.getenv("DATABASE_URL", "").strip():
         # base dentro del contenedor: solo si vive en un disco persistente (si no, se borra en cada despliegue)
         data_dir = os.getenv("DATA_DIR", "").strip()
@@ -47,10 +51,10 @@ def _check_production() -> None:
 _check_production()
 
 # Producción: sin documentación pública de la API (expone todas las rutas del expediente)
-app = FastAPI(title=config.APP_NAME, version="1.0.0-demo", redoc_url=None,
+app = FastAPI(title=config.APP_NAME, version=config.VERSION, redoc_url=None,
               docs_url=None if config.IS_PRODUCTION else "/api/docs",
               openapi_url=None if config.IS_PRODUCTION else "/openapi.json")
-app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, session_cookie="jm_session",
+app.add_middleware(SessionMiddleware, secret_key=config.SECRET_KEY, session_cookie="odk_session",
                    max_age=60 * 60 * 8, same_site="lax", https_only=config.HTTPS_ONLY)
 app.mount("/static", StaticFiles(directory=str(BASE_DIR / "static")), name="static")
 
@@ -78,7 +82,7 @@ async def security_layer(request: Request, call_next):
     return response
 
 
-for r in (auth, dashboard, patients, appointments, finance, reminders, inventory, settings):
+for r in (setup, auth, dashboard, patients, appointments, finance, reminders, inventory, settings):
     app.include_router(r.router)
 
 
@@ -87,11 +91,28 @@ def startup() -> None:
     Base.metadata.create_all(bind=engine)
     _migrate_columns()
     _migrate_palette()
-    if config.SEED_DEMO:
-        from .seed import seed_if_empty
+    with SessionLocal() as db:
+        _ensure_admin(db)
+        if config.SEED == "demo":
+            from .seed import seed_if_empty
 
-        with SessionLocal() as db:
             seed_if_empty(db)
+        clinic.load(db)
+        if setup.needs_setup(db):
+            setup.announce()
+
+
+def _ensure_admin(db) -> None:
+    """Bases anteriores a los administradores: el primer usuario queda como administrador."""
+    from sqlalchemy import select
+
+    from .models import User
+
+    if db.scalar(select(User.id).where(User.is_admin).limit(1)) is None:
+        first = db.scalar(select(User).order_by(User.id).limit(1))
+        if first:
+            first.is_admin = True
+            db.commit()
 
 
 # columnas agregadas después de la primera versión: (tabla, columna, DDL)
@@ -106,6 +127,8 @@ NEW_COLUMNS = [
     ("movements", "ticket", "VARCHAR(24) DEFAULT ''"),
     ("movements", "method", "VARCHAR(30) DEFAULT ''"),
     ("movements", "customer", "VARCHAR(120) DEFAULT ''"),
+    ("users", "is_admin", "BOOLEAN DEFAULT FALSE"),
+    ("users", "active", "BOOLEAN DEFAULT TRUE"),
     ("users", "photo", "TEXT DEFAULT ''"),
     ("users", "cedula", "VARCHAR(20) DEFAULT ''"),
     ("users", "cedula_especialidad", "VARCHAR(20) DEFAULT ''"),
@@ -172,8 +195,8 @@ async def _not_auth(request: Request, exc: NotAuthenticated):
 @app.exception_handler(Forbidden)
 async def _forbidden(request: Request, exc: Forbidden):
     return templates.TemplateResponse(request, "error.html", {
-        "code": 403, "title": "Módulo exclusivo",
-        "message": "El inventario del depósito dental solo está disponible para la Dra. Jimena Juárez.",
+        "code": 403, "title": "Sin permiso",
+        "message": "Tu usuario no tiene permiso para entrar aquí. El administrador puede activarlo en Configuración → Usuarios.",
         "user": None, "flashes": [], "notif_count": 0, "path": request.url.path}, status_code=403)
 
 

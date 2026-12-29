@@ -31,7 +31,7 @@
     </div>
   </div>
   <div class="card-body row wrap" style="border-top:1px solid var(--line);gap:8px">
-    {% if p.phone %}<a class="btn btn-sm btn-wa" href="{{ wa(p.phone, 'Hola ' ~ p.first_name ~ ', te saludamos del Consultorio Dental JM.') }}" target="_blank" rel="noopener">{{ icon('message') }} WhatsApp</a>{% endif %}
+    {% if p.phone %}<a class="btn btn-sm btn-wa" href="{{ wa(p.phone, 'Hola ' ~ p.first_name ~ ', te saludamos de ' ~ cfg.CLINIC_NAME ~ '.') }}" target="_blank" rel="noopener">{{ icon('message') }} WhatsApp</a>{% endif %}
     <a class="btn btn-sm" href="/pacientes/{{ p.id }}/historia/imprimir" target="_blank">{{ icon('printer') }} Imprimir historia clínica</a>
     <a class="btn btn-sm" href="/pacientes/{{ p.id }}/editar">{{ icon('edit') }} Editar ficha</a>
     <span class="spacer" style="flex:1"></span>

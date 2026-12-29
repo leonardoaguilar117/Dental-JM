@@ -3,6 +3,8 @@ __pycache__/
 .venv/
 venv/
 data/
+data_demo/
+secret_key
 *.db
 .env
 .taste-skill/

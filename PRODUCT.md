@@ -8,12 +8,9 @@ web
 
 ## Users
 
-Los dos doctores del Consultorio Dental JM, que son los únicos usuarios:
+Los doctores de un consultorio dental, de uno a varios. Un administrador (el primero que se registra) gestiona los datos del consultorio y los usuarios; el inventario se activa por usuario.
 
-- **Dra. Jimena Juárez Aguilar**: ortodoncia; además lleva el depósito dental.
-- **Dr. Juan Carlos Montaño López**: estética dental.
-
-Usan el sistema ellos mismos, entre pacientes, en la computadora del consultorio y en el celular. Ellos agendan, confirman, cobran y llenan la historia clínica. No hay recepcionista ni asistente.
+Usan el sistema ellos mismos, entre pacientes, en la computadora del consultorio y en el celular. Cada instalación atiende a un solo consultorio.
 
 ## Product Purpose
 
@@ -26,11 +23,11 @@ Tiene éxito cuando:
 
 ## Operating Context
 
-- Lo usan dos doctores a la vez; cada uno ve sus propios números, y hay gastos compartidos entre ambos.
+- Lo usan uno o varios doctores; cada uno ve sus propios números, y puede haber gastos compartidos.
 - Todo es en español de México (fechas, moneda MXN, zona horaria local).
 - Los mensajes salen por enlaces de WhatsApp (wa.me); las citas se sincronizan con Google Calendar.
 - Las notas de evolución no se editan; se corrigen con una nota aclaratoria. Llevan el nombre y la cédula del médico.
-- Se despliega en Render (Docker + PostgreSQL); en local corre con `run_local.bat` (uvicorn en el puerto 8000).
+- Se despliega en Render (Docker; SQLite en disco persistente o PostgreSQL); en local corre con `run_local.bat` (uvicorn en el puerto 8000).
 
 ## Capabilities and Constraints
 
@@ -40,18 +37,17 @@ Tiene éxito cuando:
 
 ## Brand Commitments
 
-- Logo Dental JM (diente en dos trazos) y paleta Lavanda: #012880, #85B559, #A393BE, #C0CDE6, con tema claro y oscuro.
-- Nunca inventar datos, testimonios, reseñas ni cifras: solo información real del consultorio. Los datos demo son ficticios y se dicen así.
+- Logo Odontrick (diente con palomita) y paleta Lavanda: #012880, #85B559, #A393BE, #C0CDE6, con tema claro y oscuro.
+- Nunca inventar datos, testimonios, reseñas ni cifras: solo información real. Los datos demo son ficticios y se dicen así.
 
 ## Evidence on Hand
 
-- Logo del consultorio (recreado en SVG en `app/templates/_icons.html`, macro `logo`).
-- Manual: `docs/Manual_Consultorio_Dental_JM.pdf`; requisitos: `docs/REQUISITOS_FUNCIONALES.md`; capturas: `docs/capturas/`.
+- Logo en SVG: `app/templates/_icons.html`, macro `logo`.
 - No hay testimonios, reseñas ni fotos de pacientes reales; no se deben fabricar.
 
 ## Product Principles
 
 1. Lo que evita una falta va primero: la próxima cita, las confirmaciones y los recordatorios están a un toque.
 2. El expediente clínico es un documento legal: nada que lo altere sin dejar rastro.
-3. Dos doctores, un consultorio: cada uno ve lo suyo sin perder lo compartido.
+3. Varios doctores, un consultorio: cada uno ve lo suyo sin perder lo compartido.
 4. Pensado para usarse entre pacientes: rápido en el celular, con poco que leer.

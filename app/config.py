@@ -1,20 +1,51 @@
 """Configuración central leída de variables de entorno (compatible con Render)."""
 import os
+import secrets
 from zoneinfo import ZoneInfo
 
-APP_NAME = "Consultorio Dental JM"
-DEFAULT_SECRET = "cambia-esta-clave-en-produccion"
-SECRET_KEY = os.getenv("SECRET_KEY", DEFAULT_SECRET)
+APP_NAME = "Odontrick"
+APP_TAGLINE = "Software para consultorios dentales"
+VERSION = "1.0.0"
+DATA_DIR = os.getenv("DATA_DIR", "").strip() or "data"
+
+
+def _secret_key() -> str:
+    """SECRET_KEY del entorno o, si no hay, una aleatoria propia de esta instalación.
+
+    Se genera en el primer arranque y se guarda junto a la base (DATA_DIR/secret_key), así que cada cliente
+    tiene la suya y sobrevive reinicios. Devuelve "" si no se puede guardar: main.py explica qué falta.
+    """
+    env = os.getenv("SECRET_KEY", "").strip()
+    if env:
+        return env
+    path = os.path.join(DATA_DIR, "secret_key")
+    try:
+        os.makedirs(DATA_DIR, exist_ok=True)
+        try:
+            fd = os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            pass
+        else:
+            with os.fdopen(fd, "w", encoding="ascii") as fh:
+                fh.write(secrets.token_urlsafe(48))
+        with open(path, encoding="ascii") as fh:
+            return fh.read().strip()
+    except OSError:
+        return ""
+
+
+SECRET_KEY = _secret_key()
 # Producción = Render (o ENVIRONMENT=production): cookies solo por HTTPS, sin documentación pública de la API
 IS_PRODUCTION = bool(os.getenv("RENDER")) or os.getenv("ENVIRONMENT", "").lower() == "production"
 HTTPS_ONLY = os.getenv("HTTPS_ONLY", "true" if IS_PRODUCTION else "false").lower() in ("1", "true", "yes", "si")
-DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "")  # vacío: "demo123" en local, aleatoria en producción
+DEMO_PASSWORD = os.getenv("DEMO_PASSWORD", "")  # solo para SEED=demo; vacío: "demo123" en local
 
+# Valores iniciales: se capturan en la app (Configuración > Consultorio) y ahí tienen prioridad (services/clinic.py)
 # Datos del establecimiento (NOM-004-SSA3-2012, 5.9 / 10.1.1): aparecen en historia clínica y consentimientos
-CLINIC_NAME = os.getenv("CLINIC_NAME", "Consultorio Dental JM")
+CLINIC_NAME = os.getenv("CLINIC_NAME", "Mi consultorio dental")
 CLINIC_RAZON_SOCIAL = os.getenv("CLINIC_RAZON_SOCIAL", "")
 CLINIC_ADDRESS = os.getenv("CLINIC_ADDRESS", "")
-CLINIC_CITY = os.getenv("CLINIC_CITY", "Ciudad de México")
+CLINIC_CITY = os.getenv("CLINIC_CITY", "")
 CLINIC_PHONE = os.getenv("CLINIC_PHONE", "")
 CLINIC_LICENCIA = os.getenv("CLINIC_LICENCIA", "")  # aviso de funcionamiento / licencia sanitaria COFEPRIS
 CLINIC_RESPONSABLE = os.getenv("CLINIC_RESPONSABLE", "")  # responsable sanitario
@@ -22,15 +53,10 @@ CLINIC_RESPONSABLE_CEDULA = os.getenv("CLINIC_RESPONSABLE_CEDULA", "")
 RETENTION_YEARS = 5  # NOM-004-SSA3-2012, 5.4: conservación mínima del expediente
 TIMEZONE = ZoneInfo(os.getenv("TZ_CONSULTORIO", "America/Mexico_City"))
 # Datos iniciales cuando la base está vacía:
-#   "demo"    → demostración completa (pacientes, citas, tratamientos, finanzas e inventario ficticios)
-#   "inicial" → solo las cuentas de los doctores y 4 pacientes de ejemplo (para empezar en producción)
-#   "ninguno" → no crea nada
-# SEED_DEMO=true/false se respeta por compatibilidad: true → "demo", false → "inicial".
-_seed_legacy = os.getenv("SEED_DEMO", "").lower()
-SEED = os.getenv("SEED", "").lower() or (
-    "demo" if _seed_legacy in ("1", "true", "yes", "si") else "inicial" if _seed_legacy else
-    ("inicial" if IS_PRODUCTION else "demo"))
-SEED_DEMO = SEED != "ninguno"  # alias antiguo
+#   (vacío) → ninguno: la primera visita abre el asistente de instalación (/instalar)
+#   "demo"  → demostración completa con doctores, pacientes, citas, finanzas e inventario ficticios
+SEED = "demo" if (os.getenv("SEED", "").strip().lower() or
+                  ("demo" if os.getenv("SEED_DEMO", "").lower() in ("1", "true", "yes", "si") else "")) == "demo" else ""
 COUNTRY_CODE = os.getenv("WHATSAPP_COUNTRY_CODE", "52")
 
 # Google Calendar (opcional). Si no se configuran, la app usa el feed iCal + enlaces "Añadir a Google".

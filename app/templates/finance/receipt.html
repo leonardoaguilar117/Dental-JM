@@ -5,7 +5,7 @@
 <div class="print-sheet" style="max-width:560px">
   <div class="doc-head">
     <div><h1>Recibo de pago</h1><small class="muted">Folio R-{{ '%05d'|format(pay.id) }} · Comprobante simple (no fiscal)</small></div>
-    <div style="text-align:right"><b>Consultorio Dental JM</b><br><small class="muted">{{ pay.date|fecha('larga') }}</small></div>
+    <div style="text-align:right"><b>{{ cfg.CLINIC_NAME }}</b><br><small class="muted">{{ pay.date|fecha('larga') }}</small></div>
   </div>
   <dl>
     <dt>Recibimos de</dt><dd>{{ pay.patient.full_name }}</dd>

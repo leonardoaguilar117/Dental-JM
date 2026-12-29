@@ -1,4 +1,4 @@
-# Consultorio Dental JM · imagen para Render (o cualquier host con Docker)
+# Odontrick · imagen para Render (o cualquier host con Docker)
 FROM python:3.12-slim
 
 ENV PYTHONDONTWRITEBYTECODE=1 \

@@ -1,4 +1,4 @@
-// Consultorio Dental JM · motor 3D compartido (three.js r186, WebGLRenderer)
+// Odontrick · motor 3D compartido (three.js r186, WebGLRenderer)
 // - Geometría: dientes por tipo con LatheGeometry + cúspides esculpidas, encías con TubeGeometry.
 // - Sombreado: MeshPhysicalMaterial extendido con onBeforeCompile (textura de ruido en el esmalte,
 //   brillo de borde por fresnel y pulso emisivo para piezas con afectación).

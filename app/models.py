@@ -39,6 +39,8 @@ class User(Base):
     color: Mapped[str] = mapped_column(String(9), default="#418d96")
     phone: Mapped[str] = mapped_column(String(20), default="")
     can_inventory: Mapped[bool] = mapped_column(Boolean, default=False)
+    is_admin: Mapped[bool] = mapped_column(Boolean, default=False)  # administra usuarios y datos del consultorio
+    active: Mapped[bool] = mapped_column(Boolean, default=True)  # False: conserva su historial, pero no puede entrar
     shared_expense_pct: Mapped[float] = mapped_column(Float, default=50.0)
     ical_token: Mapped[str] = mapped_column(String(64), default="")
     gcal_calendar_id: Mapped[str] = mapped_column(String(255), default="")
@@ -58,11 +60,16 @@ class User(Base):
 
     @property
     def initials(self) -> str:
-        words = self.short_name.split()[1:3]
-        ini = "".join(w[0] for w in words)
-        if len(ini) < 2:
-            ini += self.full_name.split()[2][0] if len(self.full_name.split()) > 2 else ""
-        return ini.upper()
+        words = [w for w in self.full_name.split() if not w.endswith(".")]
+        return "".join(w[0] for w in words[:2]).upper()
+
+
+class ClinicSetting(Base):
+    """Datos del consultorio capturados en la app (ver services/clinic.py)."""
+
+    __tablename__ = "clinic_settings"
+    key: Mapped[str] = mapped_column(String(40), primary_key=True)
+    value: Mapped[str] = mapped_column(String(255), default="")
 
 
 class ExternalSpecialist(Base):
@@ -446,7 +453,7 @@ class Reminder(Base):
 
 
 class Product(Base):
-    """Producto del depósito dental (exclusivo de la Dra. Jimena)."""
+    """Producto del depósito dental (solo usuarios con permiso de inventario)."""
 
     __tablename__ = "products"
     id: Mapped[int] = mapped_column(primary_key=True)

@@ -4,9 +4,9 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..models import User
-from ..services import gcal
+from ..services import accounts, clinic, gcal
 from ..utils import COLOR_RE, hash_password, to_float, valid_data_image, verify_password
-from ..web import current_user, flash, redirect, render
+from ..web import admin_user, current_user, flash, redirect, render
 
 router = APIRouter(prefix="/configuracion")
 
@@ -15,6 +15,7 @@ router = APIRouter(prefix="/configuracion")
 def settings(request: Request, db: Session = Depends(get_db), user: User = Depends(current_user)):
     return render(request, "settings.html", db, user,
                   doctors=db.scalars(select(User).order_by(User.id)).all(),
+                  clinic=clinic.current(), clinic_fields=clinic.FIELDS, titles=accounts.TITLES,
                   gcal_api=gcal.api_enabled(), sa_email=gcal.service_account_email())
 
 
@@ -63,8 +64,8 @@ async def password(request: Request, db: Session = Depends(get_db), user: User =
     new, confirm = str(f.get("new", "")), str(f.get("confirm", ""))
     if not verify_password(str(f.get("current", "")), user.password_hash):
         flash(request, "La contraseña actual no es correcta.", "error")
-    elif len(new) < 10 or len(new) > 200 or new.lower() == user.username or new.isdigit():
-        flash(request, "La nueva contraseña debe tener al menos 10 caracteres, no ser solo números ni tu usuario.", "error")
+    elif accounts.password_error(new, user.username):
+        flash(request, accounts.password_error(new, user.username), "error")
     elif new != confirm:
         flash(request, "La confirmación no coincide con la nueva contraseña.", "error")
     elif verify_password(new, user.password_hash):
@@ -74,6 +75,47 @@ async def password(request: Request, db: Session = Depends(get_db), user: User =
         db.commit()
         flash(request, "Contraseña actualizada. Úsala la próxima vez que entres.")
     return redirect("/configuracion#seguridad")
+
+
+@router.post("/consultorio")
+async def clinic_data(request: Request, db: Session = Depends(get_db), user: User = Depends(admin_user)):
+    clinic.save(db, await request.form())
+    db.commit()
+    clinic.load(db)
+    flash(request, "Datos del consultorio actualizados.")
+    return redirect("/configuracion#consultorio")
+
+
+@router.post("/usuarios")
+async def add_user(request: Request, db: Session = Depends(get_db), user: User = Depends(admin_user)):
+    new, error = accounts.create_user(db, await request.form(), is_admin=False, shared_pct=0)
+    if error:
+        db.rollback()
+        flash(request, error, "error")
+    else:
+        db.commit()
+        flash(request, f"Usuario «{new.username}» creado. Ajusta el reparto de gastos si comparten alguno.")
+    return redirect("/configuracion#usuarios")
+
+
+@router.post("/usuarios/{uid}")
+async def edit_user(uid: int, request: Request, db: Session = Depends(get_db), user: User = Depends(admin_user)):
+    f = await request.form()
+    target = db.get(User, uid)
+    password_new = str(f.get("password") or "")
+    if not target:
+        flash(request, "Ese usuario no existe.", "error")
+    elif password_new and accounts.password_error(password_new, target.username):
+        flash(request, accounts.password_error(password_new, target.username), "error")
+    else:
+        target.can_inventory = bool(f.get("can_inventory"))
+        if target.id != user.id:  # nadie puede quitarse el acceso a sí mismo
+            target.active = bool(f.get("active"))
+            if password_new:
+                target.password_hash = hash_password(password_new)
+        db.commit()
+        flash(request, f"Usuario «{target.username}» actualizado.")
+    return redirect("/configuracion#usuarios")
 
 
 PHOTO_PREFIXES = ("data:image/jpeg;base64,", "data:image/png;base64,", "data:image/webp;base64,")

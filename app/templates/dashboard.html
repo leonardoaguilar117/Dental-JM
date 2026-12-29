@@ -146,7 +146,7 @@
     </ol>
   </section>
 
-  {# ---------- jornada de hoy (ambos doctores): carriles en escritorio, lista en el celular ---------- #}
+  {# ---------- jornada de hoy (todos los doctores): carriles en escritorio, lista en el celular ---------- #}
   <section class="day b-full" aria-label="Jornada de hoy" data-rv="drop">
     <div class="card-head">
       <h2>Jornada de hoy <span class="muted" style="font-weight:400">· {{ day.count }} cita{{ 's' if day.count != 1 }}</span></h2>
@@ -194,7 +194,7 @@
 (() => { const sc = document.querySelector(".day-scroll"), now = document.querySelector(".now-line");
   if (sc && now && sc.scrollWidth > sc.clientWidth) sc.scrollLeft = Math.max(0, now.offsetLeft - sc.clientWidth * 0.6); })();
 </script>
-<script type="module">window.jmAfterEnter(() => import("/static/js/hero3d.js?v=7"));</script>
+<script type="module">window.odkAfterEnter(() => import("/static/js/hero3d.js?v=7"));</script>
 <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
 <script>
 (() => {
@@ -202,7 +202,7 @@
   const s = {{ resumen.series|tojson }}, c = themeColor;
   Chart.defaults.font.family = "'IBM Plex Sans', system-ui, sans-serif";
   Chart.defaults.font.size = 12;
-  window.jmAfterEnter(() => {
+  window.odkAfterEnter(() => {
     const ds = (label, data, col) => ({ label, data, borderColor: c(col), backgroundColor: c(col), tension: .4, borderWidth: 2.5,
       pointRadius: 0, pointHoverRadius: 5, pointHoverBorderWidth: 2, pointHoverBackgroundColor: c("--sheet") });
     const chart = new Chart(document.getElementById("chartResumen"), {

@@ -8,7 +8,7 @@
     <header class="login-top">
       <a class="login-brand" href="/login">
         <span class="dock-mark">{{ logo() }}</span>
-        <span><b>Consultorio Dental JM</b><small>Ortodoncia · Estética dental</small></span>
+        <span><b>{{ cfg.CLINIC_NAME }}</b><small>{{ cfg.APP_NAME }}</small></span>
       </a>
       {{ theme_picker(theme|default('lavanda')) }}
     </header>
@@ -39,7 +39,7 @@
             </button>
           </div>
           <p class="caps" id="caps" role="status" hidden>{{ icon('alert') }} Bloq Mayús está activado.</p>
-          {% if demo_hint %}<p class="hint" id="demo">Demo local: usuario <b>jimena</b> o <b>carlos</b>, contraseña <b>demo123</b>.</p>{% endif %}
+          {% if demo_hint %}<p class="hint" id="demo">Demo local: usuario <b>ana</b> o <b>pablo</b>, contraseña <b>demo123</b>.</p>{% endif %}
         </div>
 
         <button class="btn btn-primary login-submit" data-submit>
@@ -49,7 +49,7 @@
       </form>
     </div>
 
-    <footer class="login-foot">Demo ilustrativo · datos ficticios</footer>
+    <footer class="login-foot">{{ 'Demostración · datos ficticios' if cfg.SEED == 'demo' else cfg.APP_NAME ~ ' · ' ~ cfg.APP_TAGLINE }}</footer>
   </section>
 
   <aside class="login-art" aria-hidden="true">
@@ -61,12 +61,12 @@
 {% block scripts %}
 <script>
 (() => {
-  try { sessionStorage.removeItem("jm_entering"); } catch (e) {}  // un intento fallido no deja la marca puesta
+  try { sessionStorage.removeItem("odk_entering"); } catch (e) {}  // un intento fallido no deja la marca puesta
   const user = document.getElementById("username");
   const pw = document.getElementById("password");
   // recuerda el usuario que entró la última vez en este equipo
   if (!user.value) {
-    let last = null; try { last = localStorage.getItem("jm_last_user"); } catch (e) {}
+    let last = null; try { last = localStorage.getItem("odk_last_user"); } catch (e) {}
     if (last) { user.value = last; pw.focus(); }
   }
 
@@ -87,8 +87,8 @@
 
   const form = document.querySelector("[data-login]");
   form.addEventListener("submit", () => {
-    try { localStorage.setItem("jm_last_user", user.value.trim().toLowerCase()); } catch (e) {}
-    try { sessionStorage.setItem("jm_entering", "1"); } catch (e) {}  // la pantalla siguiente anima la entrada
+    try { localStorage.setItem("odk_last_user", user.value.trim().toLowerCase()); } catch (e) {}
+    try { sessionStorage.setItem("odk_entering", "1"); } catch (e) {}  // la pantalla siguiente anima la entrada
     const btn = form.querySelector("[data-submit]");
     btn.classList.add("loading"); btn.setAttribute("aria-busy", "true");
     setTimeout(() => { btn.disabled = true; }, 0);  // después de enviar, para no cancelar el envío

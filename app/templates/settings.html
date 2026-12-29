@@ -60,6 +60,50 @@
   </div>
 
   <div class="stack">
+    {% if user.is_admin %}
+    <form method="post" action="/configuracion/consultorio" class="card card-pad" id="consultorio">
+      <h2 style="margin-bottom:6px">Consultorio</h2>
+      <p class="muted">Aparecen en mensajes, recibos, historia clínica y consentimientos.</p>
+      <div class="form-grid">
+        {% for key, (_, size, label) in clinic_fields.items() %}<div class="field {{ 'span-2' if key in ('name', 'address') }}"><label for="c-{{ key }}">{{ label }}</label><input type="text" id="c-{{ key }}" name="{{ key }}" maxlength="{{ size }}" value="{{ clinic[key] }}" {{ 'required' if key == 'name' }}></div>{% endfor %}
+      </div>
+      <button class="btn btn-primary">Guardar consultorio</button>
+    </form>
+
+    <div class="card card-pad" id="usuarios">
+      <h2 style="margin-bottom:10px">Usuarios</h2>
+      {% for d in doctors %}
+      <details class="user-row">
+        <summary><b>{{ d.full_name }}</b> <span class="muted">· {{ d.username }}{{ ' · administrador' if d.is_admin }}{{ ' · sin acceso' if not d.active }}</span></summary>
+        <form method="post" action="/configuracion/usuarios/{{ d.id }}" class="mt">
+          <label class="check mb"><input type="checkbox" name="can_inventory" value="1" {{ 'checked' if d.can_inventory }}> Inventario y ventas</label>
+          {% if d.id != user.id %}
+          <label class="check mb"><input type="checkbox" name="active" value="1" {{ 'checked' if d.active }}> Puede entrar al sistema</label>
+          <div class="field"><label for="np-{{ d.id }}">Contraseña nueva (vacío: no cambia)</label><input type="password" id="np-{{ d.id }}" name="password" minlength="10" maxlength="200" autocomplete="new-password"></div>
+          {% endif %}
+          <button class="btn btn-sm btn-primary">Guardar</button>
+        </form>
+      </details>
+      {% endfor %}
+      <details class="user-row">
+        <summary><b>Agregar usuario</b></summary>
+        <form method="post" action="/configuracion/usuarios" class="mt">
+          <div class="form-grid">
+            <div class="field"><label for="u-title">Título</label><select id="u-title" name="title">{% for t in titles %}<option value="{{ t }}">{{ t or 'Sin título' }}</option>{% endfor %}</select></div>
+            <div class="field"><label for="u-spec">Especialidad</label><input type="text" id="u-spec" name="specialty" maxlength="80"></div>
+            <div class="field"><label for="u-first">Nombre</label><input type="text" id="u-first" name="first_name" required maxlength="50"></div>
+            <div class="field"><label for="u-last">Apellidos</label><input type="text" id="u-last" name="last_name" required maxlength="60"></div>
+            <div class="field span-2"><label for="u-user">Usuario para entrar</label><input type="text" id="u-user" name="username" required minlength="3" maxlength="50" autocomplete="off" autocapitalize="none"></div>
+            <div class="field"><label for="u-pass">Contraseña inicial (mín. 10)</label><input type="password" id="u-pass" name="password" required minlength="10" maxlength="200" autocomplete="new-password"></div>
+            <div class="field"><label for="u-conf">Repite la contraseña</label><input type="password" id="u-conf" name="confirm" required minlength="10" maxlength="200" autocomplete="new-password"></div>
+          </div>
+          <label class="check mb"><input type="checkbox" name="can_inventory" value="1"> Inventario y ventas</label>
+          <button class="btn btn-primary">Crear usuario</button>
+        </form>
+      </details>
+    </div>
+    {% endif %}
+
     <form method="post" action="/configuracion/reparto" class="card card-pad">
       <h2 style="margin-bottom:6px">Reparto de gastos compartidos</h2>
       <p class="muted">Debe sumar 100%.</p>
